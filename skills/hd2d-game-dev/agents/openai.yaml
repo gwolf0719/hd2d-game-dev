@@ -1,0 +1,4 @@
+interface:
+  display_name: "HD-2D 遊戲製作"
+  short_description: "用 Godot 製作像素角色與立體場景，整合八向動作、運鏡、遮擋與光影驗收"
+  default_prompt: "用 $hd2d-game-dev 幫我做一段原創 HD-2D 可玩原型，讓角色能穿過街市、進屋互動並返回街上，驗證轉向和遮擋。"

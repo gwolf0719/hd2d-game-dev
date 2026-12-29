@@ -1,0 +1,61 @@
+name: Verify HD-2D skill
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Godot ${{ matrix.version }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "4.7.2"
+            sha256: "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4"
+          - version: "4.8"
+            sha256: "df6cc1aa1dab73ae61bfe9607a4cbcd8e9d8312f1c2792bc7234c2c3bb3b8893"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check installation and protect existing files
+        run: |
+          set -eu
+          sh -n install.sh
+          export CODEX_HOME="$RUNNER_TEMP/codex home"
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude home"
+          ./install.sh --codex
+          ./install.sh --codex
+          ./install.sh --claude
+          diff -qr skills/hd2d-game-dev "$CODEX_HOME/skills/hd2d-game-dev"
+          diff -qr skills/hd2d-game-dev "$CLAUDE_CONFIG_DIR/skills/hd2d-game-dev"
+          cmp LICENSE skills/hd2d-game-dev/LICENSE
+          file="$CLAUDE_CONFIG_DIR/skills/hd2d-game-dev/SKILL.md"
+          echo sentinel > "$file"
+          if ./install.sh --claude; then exit 1; fi
+          grep -Fxq sentinel "$file"
+          mkdir -p "$RUNNER_TEMP/links/skills"
+          ln -s "$RUNNER_TEMP/missing" "$RUNNER_TEMP/links/skills/hd2d-game-dev"
+          if CODEX_HOME="$RUNNER_TEMP/links" ./install.sh --codex; then exit 1; fi
+          test -L "$RUNNER_TEMP/links/skills/hd2d-game-dev"
+          if CODEX_HOME=relative ./install.sh --codex; then exit 1; fi
+      - name: Verify official archive and run headless checks
+        env:
+          VERSION: ${{ matrix.version }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          set -eu
+          binary="Godot_v${VERSION}-stable_linux.x86_64"
+          url="https://github.com/godotengine/godot/releases/download/${VERSION}-stable/$binary.zip"
+          curl --fail --location --retry 3 --max-time 120 "$url" -o "$RUNNER_TEMP/godot.zip"
+          echo "$SHA256  $RUNNER_TEMP/godot.zip" | sha256sum --check -
+          unzip -q "$RUNNER_TEMP/godot.zip" "$binary" -d "$RUNNER_TEMP"
+          chmod +x "$RUNNER_TEMP/$binary"
+          python3 "$RUNNER_TEMP/codex home/skills/hd2d-game-dev/scripts/verify.py" --godot "$RUNNER_TEMP/$binary"

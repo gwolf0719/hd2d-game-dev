@@ -1,0 +1,9 @@
+.DS_Store
+.godot/
+*.gd.uid
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+.env
+.env.*
