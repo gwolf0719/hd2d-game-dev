@@ -29,23 +29,38 @@ jobs:
         run: |
           set -eu
           sh -n install.sh
+          export HOME="$RUNNER_TEMP/skill home"
+          export GEMINI_CLI_HOME="$HOME"
           export CODEX_HOME="$RUNNER_TEMP/codex home"
           export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/claude home"
-          ./install.sh --codex
+          ./install.sh --all
           ./install.sh --codex
           ./install.sh --claude
+          ./install.sh --gemini
+          ./install.sh --antigravity
           diff -qr skills/hd2d-game-dev "$CODEX_HOME/skills/hd2d-game-dev"
           diff -qr skills/hd2d-game-dev "$CLAUDE_CONFIG_DIR/skills/hd2d-game-dev"
+          diff -qr skills/hd2d-game-dev "$HOME/.gemini/skills/hd2d-game-dev"
+          diff -qr skills/hd2d-game-dev "$HOME/.gemini/config/skills/hd2d-game-dev"
           cmp LICENSE skills/hd2d-game-dev/LICENSE
           file="$CLAUDE_CONFIG_DIR/skills/hd2d-game-dev/SKILL.md"
           echo sentinel > "$file"
           if ./install.sh --claude; then exit 1; fi
+          if CODEX_HOME="$RUNNER_TEMP/untouched" ./install.sh --all; then exit 1; fi
+          test ! -e "$RUNNER_TEMP/untouched"
           grep -Fxq sentinel "$file"
           mkdir -p "$RUNNER_TEMP/links/skills"
           ln -s "$RUNNER_TEMP/missing" "$RUNNER_TEMP/links/skills/hd2d-game-dev"
           if CODEX_HOME="$RUNNER_TEMP/links" ./install.sh --codex; then exit 1; fi
           test -L "$RUNNER_TEMP/links/skills/hd2d-game-dev"
           if CODEX_HOME=relative ./install.sh --codex; then exit 1; fi
+      - name: Build and verify skill archives
+        run: |
+          set -eu
+          python3 -m json.tool .antigravity-plugin/plugin.json >/dev/null
+          python3 tools/package.py --out "$RUNNER_TEMP/packages"
+          unzip -q "$RUNNER_TEMP/packages/hd2d-game-dev.zip" -d "$RUNNER_TEMP/expanded"
+          diff -qr skills/hd2d-game-dev "$RUNNER_TEMP/expanded/hd2d-game-dev"
       - name: Verify official archive and run headless checks
         env:
           VERSION: ${{ matrix.version }}

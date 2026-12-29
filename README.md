@@ -6,25 +6,62 @@
 
 [技能入口](skills/hd2d-game-dev/SKILL.md) · [9 支影片與 3 個開源專案](skills/hd2d-game-dev/references/learning.md) · [自動測試](https://github.com/gwolf0719/hd2d-game-dev/actions/workflows/verify.yml) · [MIT 授權](LICENSE)
 
-## 安裝
+## 安裝到開發工具
 
-在 Codex 對話中貼上這段指令即可指定要裝的技能。
+支援 OpenAI Codex、Anthropic Claude Code、Google Gemini CLI 和 Google Antigravity。使用 macOS、Linux 或 WSL 時，先下載倉庫，再選一個目標安裝。以下範例一次安裝四個目標。
+
+```sh
+git clone https://github.com/gwolf0719/hd2d-game-dev.git
+cd hd2d-game-dev
+./install.sh --all
+```
+
+只用一個工具時，把最後一行換成下表對應的指令。安裝後開新對話。若要手動安裝，將 [hd2d-game-dev](skills/hd2d-game-dev) 整個資料夾放入下列目錄。
+
+| 開發工具 | 單獨安裝 | 預設技能目錄 | 確認方式 |
+|---|---|---|---|
+| [OpenAI Codex](https://learn.chatgpt.com/docs/build-skills) | `./install.sh --codex` | `~/.codex/skills/` | 輸入 `$hd2d-game-dev` |
+| [Anthropic Claude Code](https://code.claude.com/docs/en/skills) | `./install.sh --claude` | `~/.claude/skills/` | 輸入 `/hd2d-game-dev` |
+| [Google Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) | `./install.sh --gemini` | `~/.gemini/skills/` | 執行 `gemini skills list` |
+| [Google Antigravity](https://antigravity.google/docs/skills/) | `./install.sh --antigravity` | `~/.gemini/config/skills/` | 在 CLI 執行 `/skills reload`，再輸入 `/hd2d-game-dev` |
+
+安裝程式會尊重 `CODEX_HOME`、`CLAUDE_CONFIG_DIR` 和 `GEMINI_CLI_HOME`。只複製技能，不下載引擎、不更動遊戲。同一版本可重複安裝。若目標已存在不同內容，請先將舊版移到技能目錄外備份，再安裝新版。Antigravity CLI 也會讀取 Gemini CLI 的位置，若同時使用兩個工具，更新時請保持兩份內容一致。
+
+### 直接從 GitHub 安裝
+
+以下是替代方式。同一工具選一種安裝方式即可，避免重複載入。
+
+**Codex**　把這段文字貼到對話中。
 
 ```text
 請使用 $skill-installer 安裝 https://github.com/gwolf0719/hd2d-game-dev/tree/main/skills/hd2d-game-dev
 ```
 
-也可以在 macOS、Linux 或 WSL 的終端機操作。
+**Gemini CLI**　安裝後檢查技能名稱和啟用狀態。
 
 ```sh
-git clone https://github.com/gwolf0719/hd2d-game-dev.git
-cd hd2d-game-dev
-./install.sh --codex
+gemini skills install https://github.com/gwolf0719/hd2d-game-dev.git --path skills/hd2d-game-dev --scope user
+gemini skills list
 ```
 
-使用 Claude Code 時，把最後一行改為 `./install.sh --claude`。安裝程式只複製技能目錄，不下載引擎、不改動遊戲。Codex 預設安裝至 `~/.codex/skills/hd2d-game-dev`，Claude Code 預設安裝至 `~/.claude/skills/hd2d-game-dev`。如果已設定 `CODEX_HOME` 或 `CLAUDE_CONFIG_DIR`，會採用對應的設定目錄。
+**Antigravity CLI**　也可以把倉庫當成只包含這一個技能的外掛安裝。
 
-同一版本可以重複安裝。若內容不同，程式會保留原檔並停止。更新前，先把舊版移到技能目錄以外備份，再安裝新版。手動安裝時，將 [hd2d-game-dev](skills/hd2d-game-dev) 整個資料夾放入工具的技能目錄。開啟新對話後使用。
+```sh
+agy plugin install https://github.com/gwolf0719/hd2d-game-dev
+agy plugin list --json
+```
+
+## 網頁版與下載包
+
+從 [Releases](https://github.com/gwolf0719/hd2d-game-dev/releases/latest) 下載對應的檔案。GitHub 自動產生的 Source code 包含整個倉庫，請選下面列出的技能包。
+
+| 用途 | 下載 | 內容 |
+|---|---|---|
+| 本機開發 | [完整技能 ZIP](https://github.com/gwolf0719/hd2d-game-dev/releases/latest/download/hd2d-game-dev.zip) | 三個 GDScript 元件、測試、技能與教學 |
+| [ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) 或 [Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | [對話用 ZIP](https://github.com/gwolf0719/hd2d-game-dev/releases/latest/download/hd2d-game-dev-chat.zip) | 單一技能資料夾，從支援技能上傳的介面匯入 |
+| [Gemini Apps](https://support.google.com/gemini/answer/18977944?hl=en) | [Gemini ZIP](https://github.com/gwolf0719/hd2d-game-dev/releases/latest/download/hd2d-game-dev-gemini.zip) | `SKILL.md` 直接在壓縮檔根目錄，於技能頁選擇建立及上傳 |
+
+兩種網頁包僅含 Markdown，提供製作指南、教學和可閱讀的程式碼範例。可否上傳取決於帳號、工作區權限及平台檢查。需要操作本機專案或執行 Godot 時，請選完整技能。
 
 ## 在自己的遊戲裡試一次
 

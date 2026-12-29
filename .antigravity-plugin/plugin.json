@@ -1,0 +1,15 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "hd2d-game-dev",
+  "displayName": "HD-2D 遊戲製作",
+  "version": "1.0.0",
+  "description": "用 Godot 4 把八向像素角色放進立體場景，處理鏡頭跟隨、前景遮擋與光影驗收。",
+  "author": {"name": "gwolf0719", "url": "https://github.com/gwolf0719"},
+  "homepage": "https://github.com/gwolf0719/hd2d-game-dev",
+  "repository": "https://github.com/gwolf0719/hd2d-game-dev",
+  "license": "MIT",
+  "suggestedPrompts": [
+    "製作一段能從碼頭走進修理屋的 Godot 4 原型。",
+    "檢查主角站定後轉動鏡頭時，武器為何換手。"
+  ]
+}
